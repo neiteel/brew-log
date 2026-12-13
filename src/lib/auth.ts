@@ -46,6 +46,8 @@ export const auth = betterAuth({
   // the client's automatic (de)serialization so the strings round-trip intact).
   secondaryStorage: {
     get: async (key) => (await redis.get<string>(key)) ?? null,
+    // Required since 1.7: read-and-remove in one step (one-time tokens).
+    getAndDelete: async (key) => (await redis.getdel<string>(key)) ?? null,
     set: async (key, value, ttl) => {
       if (ttl) await redis.set(key, value, { ex: ttl })
       else await redis.set(key, value)
@@ -54,11 +56,15 @@ export const auth = betterAuth({
       await redis.del(key)
     },
     // Atomic increment for rate-limit counters. INCR creates the key at 1 when
-    // absent; we set the TTL only on that first increment so the window expires
-    // a fixed time after it opened, matching Better Auth's contract.
+    // absent; EXPIRE NX sets the TTL only when none exists, so the window
+    // expires a fixed time after it opened. One MULTI, so a failure between the
+    // two can't leave a counter that never expires.
     increment: async (key, ttl) => {
-      const value = await redis.incr(key)
-      if (value === 1) await redis.expire(key, ttl)
+      const [value] = await redis
+        .multi()
+        .incr(key)
+        .expire(key, ttl, "NX")
+        .exec<[number, number]>()
       return value
     },
   },

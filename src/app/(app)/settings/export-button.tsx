@@ -10,6 +10,8 @@ function ExportButton({ t }: { t: Messages["settings"] }) {
   return (
     <TextButton
       type="button"
+      // A route-handler download, not a page: router.push would try an RSC fetch.
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination
       onClick={() => window.location.assign("/api/export")}
       className="font-normal"
     >

@@ -76,7 +76,10 @@
   - `getCachedBrewAdvice` 沒檢查身分，又在 build manifest 裡登記成可直接 POST 的端點：帳號 B 讀得到 A 私人沖煮的 AI 建議。已補上登入與擁有者檢查，修補前後都實測對照過。
   - 兩帳號實測 9/9 通過（私人頁 404、他人刪除無效、自評被拒、私人沖煮評分被拒、建議讀不到），每項都附對照組。
   - **規則**：`"use server"` 檔案 export 的每個函式，都要在函式內自己檢查授權，即使目前只被 server component 呼叫。
-- [ ] **H. 套件資安升級**：next 16.3.3 → ≥16.4.5、better-auth 1.6.23 → ≥1.7.7（`pnpm audit` 有 4 個 critical），`fix/dependency-security-upgrade`
+- [x] **H. 套件資安升級** → [history/28-dependency-security-upgrade.md](history/28-dependency-security-upgrade.md)（2026-12-13，`fix/dependency-security-upgrade`）
+  - next 16.3.3 → 16.5.1、better-auth 1.6.23 → 1.7.30（精確鎖版）、zod → 4.6.7。audit 從 4 critical／9 high 降到 0 critical／3 high；剩下的都是 next 內建的建置期工具。
+  - 1.7 要求 `secondaryStorage.getAndDelete`；`increment` 改成 atomic `multi`。schema 0 差異。限流、cookie cache、越權、email 與 Google 登入都已重新實測。
+  - **未解**：Gemini 開發用 key 的預付額度用完（402），Brew Master 和豆袋掃描暫時不能用。要儲值或換免費層 key。
 
 > **修改時不要破壞**：選填語意端到端貫徹（`actions.ts:21-33`）、AI 快取在編輯時正確失效（`actions.ts:203`）、即時衍生粉水比／萃取率（`brew-form.tsx:100-107`）。
 
