@@ -80,6 +80,10 @@
   - next 16.3.3 → 16.5.1、better-auth 1.6.23 → 1.7.30（精確鎖版）、zod → 4.6.7。audit 從 4 critical／9 high 降到 0 critical／3 high；剩下的都是 next 內建的建置期工具。
   - 1.7 要求 `secondaryStorage.getAndDelete`；`increment` 改成 atomic `multi`。schema 0 差異。限流、cookie cache、越權、email 與 Google 登入都已重新實測。
   - **未解**：Gemini 開發用 key 的預付額度用完（402），Brew Master 和豆袋掃描暫時不能用。要儲值或換免費層 key。
+- [x] **I. Brew Master 卡住、回覆語言跟著筆記** → [history/29-brew-master-hang.md](history/29-brew-master-hang.md)（2026-12-13，`fix/brew-master-hang`）
+  - `generateText` 加上 25 秒逾時；`ai` → 7.1.5、`@ai-sdk/google` → 4.0.139（兩個要一起升，不然型別會衝突）。模型維持 flash，因為 flash-lite 判斷不了語言。
+  - 回覆語言改成跟著這杯筆記的語言，沒寫筆記才用 App 語言。
+  - **未解**：只靠 prompt，語言判斷不穩定（短的英文筆記偶爾回中文）。要修的話改由程式碼判斷，做法寫在 history 29。豆袋掃描也還沒設逾時。
 
 > **修改時不要破壞**：選填語意端到端貫徹（`actions.ts:21-33`）、AI 快取在編輯時正確失效（`actions.ts:203`）、即時衍生粉水比／萃取率（`brew-form.tsx:100-107`）。
 

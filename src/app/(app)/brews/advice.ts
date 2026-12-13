@@ -19,6 +19,8 @@ const MONTHLY_ADVICE_LIMIT = 10
 // without bloating the prompt.
 const HISTORY_LIMIT = 8
 
+// Not flash-lite: it fails to match the taster notes' language (answers short
+// English notes in Spanish or German, or everything in the app language).
 const MODEL = "gemini-3.5-flash"
 
 type BrewRow = typeof brews.$inferSelect
@@ -108,7 +110,7 @@ Guidance:
 - Respect the brew method (espresso vs pour-over/immersion) and any TDS/extraction-yield data present.
 - If the brew already scores well and matches the roaster's notes, say so plainly and suggest at most one small experiment.
 - Keep it tight: 2–4 short paragraphs or a few bullet points. No preamble, no restating all their numbers back, no markdown headings.
-- Language: write your reply in the language named by the "Reply language" directive below. That is the language the user chose for the app, so it wins even when their own tasting notes are written in another language. Match it even for coffee terminology; do not switch to English out of habit.
+- Language: write your reply in the language named by the "Reply language" directive below. Keep the whole reply in that one language, coffee terminology included.
 - You are giving brewing advice only. Do not write tasting notes or fill in journal fields for the user.`
 
 function ratioLine(brew: BrewRow): string {
@@ -255,12 +257,13 @@ export async function askBrewMaster(
     ? history.map((b, i) => describeBrew(b, `Past brew ${i + 1}`)).join("\n\n")
     : "No previous brews logged for this coffee."
 
-  // Fallback reply language when the brew has no taster notes to detect from:
-  // the request's Accept-Language, else English. The primary signal — the
-  // notes' own language — is handled by the system prompt.
-  // The language the user reads the app in — their stored preference, not
-  // whatever their browser happens to send.
-  const replyLanguage = LOCALE_NAMES[await getLocale()]
+  // Answer in the language the user wrote this brew's notes in; the app
+  // language only when there are no notes. The app language is left out of the
+  // prompt otherwise, as the model lets a named language outweigh the notes.
+  // Short Chinese notes ("很苦") don't reveal their script, hence the default.
+  const replyLanguage = brew.notes?.trim()
+    ? "the language the taster notes of this brew are written in. If they are Chinese, use Traditional Chinese unless they are clearly Simplified."
+    : LOCALE_NAMES[await getLocale()]
 
   const prompt = `${describeBean(brew.bean)}
 
@@ -269,7 +272,7 @@ ${describeBrew(brew, "This brew (the one to improve)")}
 Brew history for this coffee (most recent first):
 ${historyBlock}
 
-Reply language (the user's app language — write the whole reply in it): ${replyLanguage}
+Reply language: ${replyLanguage}
 
 Give me advice for my next brew of this coffee.`
 
@@ -278,6 +281,9 @@ Give me advice for my next brew of this coffee.`
       model: google(MODEL),
       instructions: SYSTEM_PROMPT,
       prompt,
+      // Without a cap a slow Gemini response leaves the button spinning
+      // indefinitely; totalMs also bounds the SDK's own retries.
+      timeout: { totalMs: 25_000 },
       // "minimal" thinking: advice generation isn't a precision task like the
       // bean scanner's label extraction, so we trade a little reasoning depth
       // for noticeably lower latency.
