@@ -44,6 +44,7 @@ Brew Log 是一款為咖啡愛好者打造的全端網站，讓你更有系統�
 | 郵件     | Resend                                              |
 | 限流     | Upstash Redis（Better Auth secondary storage）      |
 | 樣式     | Tailwind CSS v4、Base UI                            |
+| 驗證     | Zod                                                 |
 | 部署     | Vercel                                              |
 
 ## 開始使用
@@ -127,6 +128,7 @@ pnpm db:generate    # 依 schema 變更產生 SQL migration 檔
 pnpm db:migrate     # 套用已產生的 migration
 pnpm db:studio      # 開啟 Drizzle Studio 瀏覽資料
 pnpm db:seed        # 灌入範例資料
+pnpm db:seed:bulk   # 灌入大量資料（其他使用者、評分、空值狀態）
 ```
 
 ## 專案結構

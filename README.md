@@ -44,6 +44,7 @@ It doubles as a reference implementation of a modern Next.js App Router stack: s
 | Email      | Resend                                                |
 | Rate limit | Upstash Redis (Better Auth secondary storage)         |
 | Styling    | Tailwind CSS v4, Base UI                              |
+| Validation | Zod                                                   |
 | Deployment | Vercel                                                |
 
 ## Getting Started
@@ -127,6 +128,7 @@ pnpm db:generate    # Generate SQL migration files from schema changes
 pnpm db:migrate     # Apply generated migrations
 pnpm db:studio      # Open Drizzle Studio to browse data
 pnpm db:seed        # Seed sample data
+pnpm db:seed:bulk   # Seed bulk data (peers, ratings, null states)
 ```
 
 ## Project Structure

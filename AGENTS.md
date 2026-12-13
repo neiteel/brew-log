@@ -21,16 +21,20 @@ pnpm db:push       # sync schema changes directly to DB (use during development)
 pnpm db:generate   # generate SQL migration files from schema changes
 pnpm db:migrate    # apply generated migrations to the database
 pnpm db:studio     # open Drizzle Studio GUI to browse data
+pnpm db:seed       # seed sample data
+pnpm db:seed:bulk  # seed bulk data (peers, ratings, null states)
 ```
 
 # Tech Stack
 
+- **Framework**: Next.js 16 (App Router) + React 19 + TypeScript
+- **UI**: Tailwind CSS v4 + Base UI
+- **Validation**: Zod
 - **Database**: Neon Postgres + Drizzle ORM
-- **Auth**: Better Auth
-- **File Storage**: Cloudflare R2
+- **Auth**: Better Auth (email/password + Google OAuth)
 - **Email**: Resend
-- **AI**: Vercel AI SDK (OpenAI/Anthropic)
-- **Cache**: Upstash Redis
+- **AI**: Vercel AI SDK + Google Gemini (bean scan, Brew Master advice)
+- **Cache / Rate limit**: Upstash Redis
 - **Deployment**: Vercel
 
 # Workflow
