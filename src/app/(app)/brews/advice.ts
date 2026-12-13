@@ -84,14 +84,19 @@ export async function getBrewAdviceQuota(): Promise<AdviceQuota> {
 }
 
 // Cached advice for a brew, if any. Read by the brew page on load so a revisit
-// shows the existing advice without spending a token.
+// shows the existing advice without spending a token. Exported from a "use
+// server" module, so it is reachable by direct POST: only the brew's owner gets it.
 export async function getCachedBrewAdvice(
   brewId: string,
 ): Promise<string | null> {
+  const session = await requireSession()
   const [row] = await db
     .select({ advice: brewAdvice.advice })
     .from(brewAdvice)
-    .where(eq(brewAdvice.brewId, brewId))
+    .innerJoin(brews, eq(brews.id, brewAdvice.brewId))
+    .where(
+      and(eq(brewAdvice.brewId, brewId), eq(brews.userId, session.user.id)),
+    )
   return row?.advice ?? null
 }
 

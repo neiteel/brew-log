@@ -72,6 +72,12 @@
   - **未做（複評新發現，已列在 history）**：recipe grid 孤兒列（`md:grid-cols-4` 套在 3–7 項上）、訪客沒有結尾、`notReady` 死路、ratio 缺灰色單位、有 ratio 時配方區塊沒有 `h2`、`(Bean)` 行沒有 measure。
   - **DESIGN.md line 244 該改**：它說整體評分渲染成十格 bar，但實作用 `Figure`，兩次評估都認為實作比規格好。文件待同步。
 
+- [x] **G. 越權存取實測與修補** → [history/27-authz-verification.md](history/27-authz-verification.md)（2026-12-13，`fix/authz-verification`）
+  - `getCachedBrewAdvice` 沒檢查身分，又在 build manifest 裡登記成可直接 POST 的端點：帳號 B 讀得到 A 私人沖煮的 AI 建議。已補上登入與擁有者檢查，修補前後都實測對照過。
+  - 兩帳號實測 9/9 通過（私人頁 404、他人刪除無效、自評被拒、私人沖煮評分被拒、建議讀不到），每項都附對照組。
+  - **規則**：`"use server"` 檔案 export 的每個函式，都要在函式內自己檢查授權，即使目前只被 server component 呼叫。
+- [ ] **H. 套件資安升級**：next 16.3.3 → ≥16.4.5、better-auth 1.6.23 → ≥1.7.7（`pnpm audit` 有 4 個 critical），`fix/dependency-security-upgrade`
+
 > **修改時不要破壞**：選填語意端到端貫徹（`actions.ts:21-33`）、AI 快取在編輯時正確失效（`actions.ts:203`）、即時衍生粉水比／萃取率（`brew-form.tsx:100-107`）。
 
 > **關於 feature 17（i18n 鋪設）**：不要用 impeccable。它是把字串接進既有字典架構，屬於 `/feature` 的範圍。
