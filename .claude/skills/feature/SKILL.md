@@ -35,7 +35,7 @@ Execute the requested action: $ARGUMENTS
 | `load`     | Load a feature spec or inline description |
 | `start`    | Begin implementation, create branch       |
 | `review`   | Check goals met, code quality             |
-| `test`     | Add/run unit tests for the feature        |
+| `test`     | Verify the feature in a real browser       |
 | `explain`  | Document what changed and why             |
 | `complete` | Commit, push, merge, reset                |
 

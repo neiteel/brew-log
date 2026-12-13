@@ -37,6 +37,10 @@ pnpm db:seed:bulk  # seed bulk data (peers, ratings, null states)
 - **Cache / Rate limit**: Upstash Redis
 - **Deployment**: Vercel
 
+# Testing
+
+No committed test suite. Features are verified end-to-end in a real browser via the Playwright MCP, using throwaway routes or scripts that are deleted afterwards. When assertions also need the database, a one-off script with the `puppeteer` devDependency drives the browser and queries the DB in one run. Record what was checked under "驗證方式" in the feature's history file.
+
 # Workflow
 
 All feature/fix work goes through the `/feature` skill — invoke it proactively even when the user phrases things conversationally (wants to build something → `load`; ready to implement → `start`; seems done → `review` then `complete`). The skill owns the process details.
